@@ -1,0 +1,137 @@
+.diff-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+  padding: 20px;
+}
+
+.diff-modal {
+  width: min(960px, 100%);
+  max-height: 85vh;
+  background: #111114;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+
+.diff-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.diff-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #f5f5f5;
+}
+
+.diff-title svg {
+  color: #ff3344;
+}
+
+.diff-lang {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(204, 34, 51, 0.2);
+  color: #ff8892;
+  text-transform: uppercase;
+}
+
+.diff-stats {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+.stat-add {
+  color: #4ade80;
+}
+
+.stat-rem {
+  color: #f87171;
+}
+
+.diff-close {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #bbb;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.diff-close:hover {
+  color: #fff;
+  border-color: #ff3344;
+}
+
+.diff-body {
+  flex: 1;
+  overflow: auto;
+  font-family: 'Fira Code', 'Consolas', monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  padding: 8px 0;
+}
+
+.diff-line {
+  display: grid;
+  grid-template-columns: 44px 44px 20px 1fr;
+  padding: 1px 12px;
+}
+
+.diff-line.add {
+  background: rgba(34, 197, 94, 0.14);
+  color: #bbf7d0;
+}
+
+.diff-line.remove {
+  background: rgba(239, 68, 68, 0.15);
+  color: #fecaca;
+}
+
+.diff-line.same {
+  color: #b4b4bc;
+}
+
+.line-num {
+  color: #666;
+  text-align: right;
+  padding-right: 10px;
+  user-select: none;
+}
+
+.line-sign {
+  text-align: center;
+  font-weight: 700;
+  user-select: none;
+}
+
+.line-code {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: inherit;
+}

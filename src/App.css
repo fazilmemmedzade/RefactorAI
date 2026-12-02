@@ -20,7 +20,14 @@ body {
   flex-direction: column;
   height: 100vh;
   max-height: 100vh;
-  background: linear-gradient(145deg, #0d0d0d 0%, #1a0a0a 100%);
+  background: linear-gradient(145deg, #0c0c0f 0%, #170a0d 100%);
+  overflow: hidden;
+}
+
+.workspace-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -31,9 +38,9 @@ body {
   justify-content: center;
   padding: 0 20px;
   min-height: 0;
+  min-width: 0;
 }
 
-/* Scrollbar stilləri - GÖRÜNƏN */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -54,7 +61,6 @@ body {
   background: #ff3344;
 }
 
-/* Firefox scrollbar */
 * {
   scrollbar-width: thin;
   scrollbar-color: #cc2233 rgba(255, 255, 255, 0.05);
