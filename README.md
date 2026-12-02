@@ -9,8 +9,6 @@
 
 ## Screenshots
 
-> Add your screenshots to `docs/screenshots/` using the filenames below and they will render automatically on GitHub.
-
 | Main Workspace & Quick Templates | Live Static Analysis & Streaming Reply |
 | --- | --- |
 | ![Main Workspace](docs/screenshots/01-home.png) | ![Chat and Static Signals](docs/screenshots/02-chat-signals.png) |
