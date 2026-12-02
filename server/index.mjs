@@ -38,7 +38,7 @@ export function createServer({ provider = callProvider, env = process.env } = {}
       let body;
       try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); }
       catch { throw new RequestError('JSON etibarsızdır.'); }
-      const prepared = prepareRequest(body?.messages);
+      const prepared = prepareRequest(body?.messages, { mode: body?.mode });
       const content = await provider({ messages: prepared.messages, apiKey, endpoint, model });
       reply(200, { content: redact(content), metadata: {
         knowledgeIds: prepared.metadata.knowledgeIds, omittedMessages: prepared.metadata.omittedMessages,
