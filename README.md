@@ -1,352 +1,109 @@
-# 🤖 RefactorAI
+# RefactorAI
 
-**RefactorAI** is an AI-powered developer assistant built with **React 18**. It helps developers discuss programming, analyze code, investigate errors, and explore refactoring and optimization ideas through a conversational interface.
+**RefactorAI** is a developer-focused AI assistant built with **React 18** and a shared deterministic request-preparation engine (`src/engine/`). It is designed to analyze, debug, audit, optimize, and refactor code — including getting stronger, more structured output from smaller/faster models through pre-inference static analysis, mode contracts, curated engineering knowledge, and optional **2-Pass Self-Critique Boost**.
 
-The application prepares each request with a dedicated analysis and knowledge layer before sending it to an AI model. Users connect with their own Groq API key.
+Live demo: [https://fazilmemmedzade.github.io/RefactorAI/](https://fazilmemmedzade.github.io/RefactorAI/)
 
-<a href="https://fazilmemmedzade.github.io/RefactorAI/">Visit the live application</a>
+---
 
-## ✨ Features
+## Key Features
 
-### 💻 Developer Assistant
+### 1. Deterministic Pre-Inference Engine (`src/engine/`)
+Before any prompt reaches the model, RefactorAI runs a local preparation pipeline:
+- **Static Code Analyzer (`analyzer.mjs`)**: Automatically detects languages (even in unfenced code: JavaScript, TypeScript, JSX/TSX, Python, C#, SQL, Go, Rust, Java), calculates line count, nesting depth, and long functions (`>= 35` lines), and flags deterministic signals such as `eval`/`new Function`, raw HTML sinks (`innerHTML`, `dangerouslySetInnerHTML`), SQL string concatenation, `SELECT *`, `.Result`/`.Wait()`, empty `catch`, Python bare `except:` and mutable default arguments, legacy `var`, loose equality, and nested loops.
+- **8 Analysis Modes (`modes.mjs`)**: `Auto`, `Refactor`, `Debug`, `Security`, `Perf`, `Tests`, `Review`, and `Explain` — each injecting a structured output contract that prevents incomplete `// ...` code omissions.
+- **2-Pass Self-Critique Boost (`client.mjs`, `modes.mjs`)**: Optional second pass (toggleable via `2-Pass` in the header) that audits the model's first draft against the detected static signals, edge cases, and contract preservation before returning the final response.
+- **Expanded Knowledge Base (`knowledge.mjs`)**: 13 curated developer reference domains (`refactoring`, `async`, `react`, `typescript`, `dotnet`, `security`, `database`, `performance`, `debugging`, `testing`, `error-handling`, `python`, `api-design`) retrieved dynamically per request.
+- **Defense-in-Depth Redaction (`pipeline.mjs`)**: Masks private keys, API tokens (`sk-`, `gsk_`, `gh*_`, AWS `AKIA*`), JWTs, database URI passwords, Bearer tokens, and common secret assignments before inference and on output.
+- **SSE Streaming & Abort (`client.mjs`)**: Live token streaming with phase indicators (`analyzing` -> `drafting` -> `critiquing`) and a Stop button.
 
-RefactorAI focuses on software development conversations. You can use it to:
+### 2. Streamlined Developer UI (`src/components/`)
+- **History Drawer (`Sidebar.jsx`)**: Multi-session conversation history persisted in `localStorage`, search filter, delete, and `Ctrl+K` shortcut for a new chat.
+- **Interactive Code Diff Viewer (`DiffModal.jsx`, `diff.mjs`)**: Line-by-line LCS diff comparing your submitted code against the refactored output directly from any code block.
+- **Code Block Actions (`MessageItem.jsx`)**: Syntax highlighting, one-click Copy, Diff comparison, and contextual follow-up chips (`Unit test yaz`, `Edge case yoxla`, `Performansı artır`).
+- **File Upload & Drag-and-Drop (`InputArea.jsx`)**: Drop or attach source files (`.js`, `.ts`, `.jsx`, `.tsx`, `.py`, `.cs`, `.sql`, `.go`, `.rs`, `.java`, etc.) directly into the chat input as language-labelled fenced blocks.
+- **Engine Settings & Export (`SettingsModal.jsx`, `Header.jsx`)**: Configure custom model ID, OpenAI-compatible API endpoint (Groq, OpenRouter, or local Ollama/LM Studio), temperature, custom user rules, and export conversations as `.md`.
 
-* Explain programming concepts and existing code
-* Identify potential issues in an implementation
-* Discuss debugging approaches and error messages
-* Suggest refactoring and readability improvements
-* Explore performance and security considerations
-* Request examples, documentation, and test ideas
-* Continue a conversation with follow-up questions
+---
 
-### 🧠 Request Preparation
-
-Before a request reaches the model, RefactorAI processes the conversation through a shared engine.
-
-The preparation layer:
-
-* Validates message roles and content
-* Applies message and conversation size limits
-* Masks common credential and private-key patterns
-* Detects code-language labels in fenced blocks
-* Identifies selected code patterns that may need review
-* Retrieves relevant entries from a local knowledge base
-* Builds a bounded context containing the latest message and recent history
-
-The analysis uses pattern matching and curated guidance. It does not execute submitted code or guarantee that every issue or secret will be found.
-
-### 📚 Developer Knowledge Base
-
-The application includes guidance for several development topics:
-
-* Behavior-preserving refactoring
-* JavaScript, TypeScript, and asynchronous operations
-* React state and effects
-* C# and .NET service boundaries
-* Python maintainability
-* Security and input handling
-* Performance analysis
-* Debugging and regression testing
-
-Relevant entries are selected from the local knowledge base and included as context for the model. This enriches a request; it does not change the model's trained weights.
-
-### 💬 Conversational Chat
-
-The chat interface supports:
-
-* Continuous conversations and follow-up questions
-* Multiline message input
-* Loading and error states
-* Responsive layout
-* Developer-oriented prompts and responses
-
-Press **Enter** to send a message. Use **Shift + Enter** to start a new line.
-
-### 📝 Markdown & Code Rendering
-
-Assistant responses are displayed using Markdown with support for:
-
-* Formatted text and headings
-* Code blocks with syntax highlighting
-* GitHub Flavored Markdown
-* Lists and tables
-
-Raw HTML in assistant responses is not rendered as HTML.
-
-### 🔑 Bring Your Own API Key
-
-RefactorAI uses a **Bring Your Own Key** approach.
-
-Users enter their own Groq API key through the application. The key is stored in the browser's local storage and can be removed through the key menu. The repository does not provide a shared API key.
-
-The application sends processed conversation content to Groq for inference. Secret masking is best effort, so review sensitive content before submitting it.
-
-### 🧪 Tests & Training Data Export
-
-The repository includes automated checks for the request pipeline, provider integration, optional backend, and reviewed-data export.
-
-A separate offline tool can prepare training and validation JSONL files from examples that have been explicitly reviewed and include source and license information. Conversations are not automatically collected for training, and the export tool does not train a model.
-
-## 🏗️ Architecture
-
-RefactorAI separates the chat interface, conversation management, request preparation, and provider communication.
+## Architecture
 
 ```text
-Chat Interface
-      │
-      ▼
-Conversation Management
-      │
-      ▼
-Validation and Secret Masking
-      │
-      ▼
-Code Signals and Knowledge Retrieval
-      │
-      ▼
-Context Preparation
-      │
-      ▼
-Groq Model API
-      │
-      ▼
-Response Validation and Chat Display
+User Prompt / Dropped Code File
+              │
+              ▼
+  Validation & Secret Redaction (pipeline.mjs)
+              │
+              ▼
+  Static Code Analysis & Language Detection (analyzer.mjs)
+              │
+              ▼
+  Mode Contract + Knowledge Retrieval (modes.mjs, knowledge.mjs)
+              │
+              ▼
+  Context Budgeting & Provider Request (client.mjs)
+              │
+      ┌───────┴───────┐
+      │               │
+  Standard Mode   2-Pass Boost (Self-Critique)
+      │               │
+      └───────┬───────┘
+              ▼
+  Redacted Streaming Output + Code Diff UI
 ```
 
-### 🌐 GitHub Pages Mode
+---
 
-The published application is a static React site. Its preparation layer runs in the browser before the processed request is sent to Groq.
+## Quick Start
 
-This mode does not require a separately hosted backend. The browser-based layer organizes and prepares requests but does not provide server-side enforcement.
+### Prerequisites
+- **Node.js** `>= 22.12.0`
+- A **Groq API Key** (free tier available at [console.groq.com](https://console.groq.com/))
 
-### 🖥️ Optional Backend Mode
-
-The project also includes an optional Node.js HTTP service. It uses the same preparation engine and can be selected by configuring a backend URL when building the frontend.
-
-When a backend is configured, the application sends requests to that service. A backend failure does not automatically switch the application back to direct provider access.
-
-## 🔌 AI Model Integration
-
-The default provider endpoint is the **Groq OpenAI-compatible Chat Completions API**.
-
-The default model is:
-
-```text
-openai/gpt-oss-120b
-```
-
-The application uses the user's API key to authenticate requests. Model availability and API usage limits depend on the user's Groq account.
-
-## 🧩 Main Components
-
-| Component | Description |
-| --------- | ----------- |
-| `Header` | Application header and API key controls |
-| `ApiKeyModal` | API key input interface |
-| `ChatContainer` | Main conversation interface |
-| `MessageList` | Displays the conversation |
-| `MessageItem` | Renders messages, Markdown, and code |
-| `InputArea` | Message input and sending controls |
-| `useChat` | Conversation state and request handling |
-| `openaiService` | Connects the chat to the request client |
-| `src/engine` | Validation, analysis, knowledge retrieval, and provider client |
-| `server` | Optional backend and reviewed-data export tool |
-
-## 🛠️ Technologies
-
-The project uses:
-
-* **React 18**
-* **JavaScript**
-* **Node.js**
-* **CSS**
-* **React Markdown**
-* **Remark GFM**
-* **React Syntax Highlighter**
-* **React Icons**
-* **Groq OpenAI-compatible API**
-* **GitHub Actions**
-* **GitHub Pages**
-
-## 📋 Requirements
-
-To run RefactorAI locally, you need:
-
-* Node.js **22.12 or newer**
-* npm
-* Git
-* A Groq API key
-* A modern web browser
-
-## 🚀 Getting Started
-
-### 1. Clone the Repository
-
+### Local Development
 ```bash
 git clone https://github.com/fazilmemmedzade/RefactorAI.git
 cd RefactorAI
-```
-
-### 2. Install Dependencies
-
-```bash
-npm ci --ignore-scripts
-```
-
-### 3. Start the Application
-
-```bash
+npm install
 npm start
 ```
+Open [http://localhost:3000/RefactorAI](http://localhost:3000/RefactorAI) and enter your Groq API key in the modal. The key is stored only in browser `localStorage` and can be changed or cleared anytime from the key menu in the header.
 
-Open the local development address shown in the terminal.
-
-### 4. Add Your API Key
-
-Enter your Groq API key in the application when prompted. You can change or remove it using the key menu in the header.
-
-### 5. Start a Conversation
-
-Enter a programming question or paste a code example. RefactorAI prepares the request, sends it to the configured provider, and displays the response in the chat.
-
-## ⚙️ Configuration
-
-The default frontend configuration points to Groq:
-
-```env
-REACT_APP_API_URL=https://api.groq.com/openai/v1/chat/completions
-```
-
-Optional frontend build variables:
-
-| Variable | Purpose |
-| -------- | ------- |
-| `REACT_APP_API_URL` | OpenAI-compatible provider endpoint |
-| `REACT_APP_MODEL_NAME` | Model identifier used in browser mode |
-| `REACT_APP_BACKEND_URL` | Optional backend chat endpoint |
-
-Variables prefixed with `REACT_APP_` are included in the frontend build and are public. Do not place API keys in them.
-
-### Optional Backend
-
-Start the local backend with:
-
-```bash
-npm run server
-```
-
-The default backend listens on `127.0.0.1:3001`. For local development, configure the frontend with:
-
-```env
-REACT_APP_BACKEND_URL=http://localhost:3001/api/chat
-```
-
-Backend process settings such as `PORT`, `HOST`, `FRONTEND_ORIGIN`, `MODEL_API_URL`, and `MODEL_NAME` are described in `server/.env.example`.
-
-For a deployed frontend, host the backend separately over HTTPS and configure the allowed frontend origin. See the [model pipeline guide](docs/model-pipeline.md) for deployment details.
-
-## 🧪 Running Tests
-
-Run the backend and shared-pipeline checks with:
-
-```bash
-npm run test:backend
-```
-
-The checks cover input validation, secret masking, knowledge retrieval, context limits, provider handling, the HTTP boundary, and reviewed-data export.
-
-## 🏭 Production Build
-
-Create an optimized frontend build:
-
+### Production Build
 ```bash
 npm run build
 ```
 
-The generated application is placed in the `build` directory.
-
-## 🌐 Deployment
-
-RefactorAI is published using **GitHub Pages**:
-
-<a href="https://fazilmemmedzade.github.io/RefactorAI/">https://fazilmemmedzade.github.io/RefactorAI/</a>
-
-The GitHub Actions workflow runs checks, builds the frontend, and publishes the build artifact from the **master** branch. The repository's Pages source is configured to use GitHub Actions.
-
-GitHub Pages hosts the static frontend. The optional Node.js backend requires separate hosting.
-
-## 📁 Project Structure
-
-```text
-RefactorAI/
-│
-├── .github/
-│   └── workflows/        # Tests, build, and Pages deployment
-│
-├── docs/
-│   └── model-pipeline.md
-│
-├── public/              # Frontend public assets
-│
-├── server/
-│   ├── test/            # Pipeline and integration checks
-│   ├── index.mjs        # Optional HTTP backend
-│   ├── pipeline.mjs     # Shared engine exports
-│   ├── provider.mjs     # Server-side provider adapter
-│   ├── training.mjs     # Reviewed-data JSONL export
-│   └── .env.example
-│
-├── src/
-│   ├── components/      # Chat and API key components
-│   ├── engine/          # Analysis, knowledge, and client
-│   ├── hooks/           # Chat state management
-│   ├── services/        # Frontend service integration
-│   ├── App.jsx
-│   └── index.js
-│
-├── .env
-├── package.json
-├── package-lock.json
-└── README.md
+### Optional Node Backend Mode
+RefactorAI runs fully in static **GitHub Pages mode** by default. If you want requests routed through the included Node HTTP orchestration server:
+```bash
+npm run server
 ```
-
-## 🎯 Project Purpose
-
-RefactorAI was created as a practical developer assistant for discussing code, debugging, documentation, and refactoring in one interface.
-
-The project demonstrates a workflow that connects a React chat application with a shared request-preparation layer and an AI provider:
-
-**Ask → Prepare Context → Analyze → Retrieve Knowledge → Send → Review Response**
-
-AI-generated answers can contain mistakes. Review suggested changes and run appropriate tests before using them in a real project.
-
-## 👨‍💻 Author
-
-**Fazil Məmmədzadə**
-
-<a href="https://github.com/fazilmemmedzade">Github</a>
-
-<a href="https://fazilmemmedzade.github.io/Portfolio">Portfolio</a>
+Set `REACT_APP_BACKEND_URL=http://127.0.0.1:3001/api/chat` in `.env` before building or starting the frontend.
 
 ---
 
-⭐ If you like the project, consider starring the repository!
+## Automated Tests
 
-## 📸 Screenshots
+Run the full engine, redaction, diff, streaming, 2-pass boost, and HTTP boundary test suite:
+```bash
+npm run test:backend
+```
 
-| API Key Page |
-| :---: |
-| <img width="920" alt="API Key Page" src="https://github.com/fazilmemmedzade/My-Files/blob/main/APIKeyPage.png" /> |
+### Reviewed Training Data Export
+An offline utility (`server/training.mjs`) can export explicitly reviewed, provenance-tagged JSONL datasets:
+```bash
+npm run training:export
+```
 
-| Chat Page |
-| :---: |
-| <img width="920" alt="Chat Page" src="https://github.com/fazilmemmedzade/My-Files/blob/main/ChatPage.png" /> |
+---
 
-| Question & Answer |
-| :---: |
-| <img width="920" alt="Question & Answer" src="https://github.com/fazilmemmedzade/My-Files/blob/main/Answer.png" /> |
+## Security Notes
+- Bring Your Own Key (BYOK): API keys are never bundled in the repository and never sent in request bodies.
+- Secret redaction is best-effort defense in depth; always review sensitive data before submitting.
+- Assistant Markdown never renders raw HTML.
 
-| Full Answer |
-| :---: |
-| <img width="920" alt="Full Answer" src="https://github.com/fazilmemmedzade/My-Files/blob/main/Answer2.png" /> |
+---
+
+## License & Author
+Created by **Fazil Məmmədzadə** — [GitHub Repository](https://github.com/fazilmemmedzade/RefactorAI).
