@@ -9,9 +9,9 @@
 
 ## Screenshots
 
-| Main Workspace & Quick Templates | Live Static Analysis & Streaming Reply |
+| Main Workspace & Quick Templates | Code Analysis & Streaming Reply |
 | --- | --- |
-| ![Main Workspace](docs/screenshots/01-home.png) | ![Chat and Static Signals](docs/screenshots/02-chat-signals.png) |
+| ![Main Workspace](docs/screenshots/01-home.jpg) | ![Chat and Code Analysis](docs/screenshots/02-chat-signals.jpg) |
 
 | Line-by-Line Code Diff Viewer | Conversation History Drawer |
 | --- | --- |
